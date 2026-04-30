@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "samply-llm-wiki"
+version = "1.0.0"
+description = "模型配置管理服务"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "openai",
+    "requests",
+    "httpx",
+    "sqlalchemy",
+    "python-dotenv"
+]
+
+[project.scripts]
+serve = "src.main:app"
+
