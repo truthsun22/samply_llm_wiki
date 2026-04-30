@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型配置管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 24px 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-header h2 {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .card-body {
+            padding: 20px 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-control select {
+            cursor: pointer;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .status-inactive {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .table th {
+            color: #6b7280;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+        
+        .table tr:hover {
+            background: #f9fafb;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .table-actions .btn {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f3f4f6;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateX(120%);
+            transition: transform 0.3s;
+            z-index: 2000;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            background: #10b981;
+        }
+        
+        .toast-error {
+            background: #ef4444;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+        
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .test-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .test-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .test-result {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        
+        .test-success {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .test-error {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>模型配置管理</h1>
+            <p>管理大语言模型、多模态模型和向量模型的配置</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>模型配置列表</h2>
+                    <button class="btn btn-primary" onclick="openAddModal()">添加配置</button>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>类型</th>
+                                <th>供应商</th>
+                                <th>模型</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="configTableBody">
+                        </tbody>
+                    </table>
+                    <div id="emptyState" class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <p>暂无配置，请添加新的模型配置</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>快速测试连接</h2>
+                </div>
+                <div class="card-body">
+                    <form id="testForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>供应商类型</label>
+                                <select class="form-control" id="testProvider" required>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="ollama">Ollama</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>模型类型</label>
+                                <select class="form-control" id="testModelType" required>
+                                    <option value="llm">大语言模型</option>
+                                    <option value="multimodal">多模态模型</option>
+                                    <option value="vector">向量模型</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>模型地址</label>
+                            <input type="url" class="form-control" id="testBaseUrl" placeholder="https://api.openai.com/v1" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>模型名称</label>
+                                <input type="text" class="form-control" id="testModelName" placeholder="gpt-4" required>
+                            </div>
+                            <div class="form-group">
+                                <label>API Key（可选）</label>
+                                <input type="text" class="form-control" id="testApiKey" placeholder="sk-...">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="testConnection()">测试连接</button>
+                        <div id="testResult"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加模型配置</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="configForm">
+                    <input type="hidden" id="configId">
+                    <div class="form-group">
+                        <label>配置名称</label>
+                        <input type="text" class="form-control" id="configName" placeholder="输入配置名称" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>模型类型</label>
+                            <select class="form-control" id="configModelType" required>
+                                <option value="llm">大语言模型 (LLM)</option>
+                                <option value="multimodal">多模态模型</option>
+                                <option value="vector">向量模型</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>供应商类型</label>
+                            <select class="form-control" id="configProviderType" required>
+                                <option value="openai">OpenAI</option>
+                                <option value="ollama">Ollama</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>模型地址</label>
+                        <input type="url" class="form-control" id="configBaseUrl" placeholder="https://api.openai.com/v1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>模型名称</label>
+                        <input type="text" class="form-control" id="configModelName" placeholder="gpt-4, llama3, etc." required>
+                    </div>
+                    <div class="form-group">
+                        <label>API Key（可选，Ollama不需要）</label>
+                        <input type="text" class="form-control" id="configApiKey" placeholder="sk-...">
+                    </div>
+                    <div class="form-group">
+                        <label>描述（可选）</label>
+                        <textarea class="form-control" id="configDescription" rows="3" placeholder="添加描述信息"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveConfig()" id="saveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        const API_BASE = '/api';
+        
+        async function loadConfigs() {
+            try {
+                const response = await fetch(`${API_BASE}/model-configs/`);
+                const configs = await response.json();
+                renderConfigs(configs);
+            } catch (error) {
+                showToast('加载配置失败', 'error');
+            }
+        }
+        
+        function renderConfigs(configs) {
+            const tbody = document.getElementById('configTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (configs.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tbody.innerHTML = configs.map(config => `
+                <tr>
+                    <td>${config.name}</td>
+                    <td>${getModelTypeLabel(config.model_type)}</td>
+                    <td>${getProviderLabel(config.provider_type)}</td>
+                    <td>${config.model_name}</td>
+                    <td><span class="status-badge ${config.is_active ? 'status-active' : 'status-inactive'}">${config.is_active ? '启用' : '禁用'}</span></td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-secondary" onclick="openEditModal(${config.id})">编辑</button>
+                            <button class="btn btn-danger" onclick="deleteConfig(${config.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function getModelTypeLabel(type) {
+            const labels = {
+                'llm': '大语言模型',
+                'multimodal': '多模态模型',
+                'vector': '向量模型'
+            };
+            return labels[type] || type;
+        }
+        
+        function getProviderLabel(provider) {
+            const labels = {
+                'openai': 'OpenAI',
+                'ollama': 'Ollama'
+            };
+            return labels[provider] || provider;
+        }
+        
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '添加模型配置';
+            document.getElementById('configForm').reset();
+            document.getElementById('configId').value = '';
+            document.getElementById('saveBtn').textContent = '保存';
+            document.getElementById('modalOverlay').classList.add('show');
+        }
+        
+        function openEditModal(id) {
+            fetch(`${API_BASE}/model-configs/${id}`)
+                .then(response => response.json())
+                .then(config => {
+                    document.getElementById('modalTitle').textContent = '编辑模型配置';
+                    document.getElementById('configId').value = config.id;
+                    document.getElementById('configName').value = config.name;
+                    document.getElementById('configModelType').value = config.model_type;
+                    document.getElementById('configProviderType').value = config.provider_type;
+                    document.getElementById('configBaseUrl').value = config.base_url;
+                    document.getElementById('configModelName').value = config.model_name;
+                    document.getElementById('configApiKey').value = config.api_key || '';
+                    document.getElementById('configDescription').value = config.description || '';
+                    document.getElementById('saveBtn').textContent = '更新';
+                    document.getElementById('modalOverlay').classList.add('show');
+                })
+                .catch(error => showToast('加载配置失败', 'error'));
+        }
+        
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+        
+        async function saveConfig() {
+            const id = document.getElementById('configId').value;
+            const data = {
+                name: document.getElementById('configName').value,
+                model_type: document.getElementById('configModelType').value,
+                provider_type: document.getElementById('configProviderType').value,
+                base_url: document.getElementById('configBaseUrl').value,
+                model_name: document.getElementById('configModelName').value,
+                api_key: document.getElementById('configApiKey').value || null,
+                description: document.getElementById('configDescription').value || null
+            };
+            
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = '保存中...';
+            
+            try {
+                let response;
+                if (id) {
+                    response = await fetch(`${API_BASE}/model-configs/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    response = await fetch(`${API_BASE}/model-configs/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                }
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast(id ? '配置更新成功' : '配置添加成功', 'success');
+                    closeModal();
+                    loadConfigs();
+                } else {
+                    showToast(result.detail || '操作失败', 'error');
+                }
+            } catch (error) {
+                showToast('操作失败', 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = id ? '更新' : '保存';
+            }
+        }
+        
+        async function deleteConfig(id) {
+            if (!confirm('确定要删除这个配置吗？')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/model-configs/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showToast('配置删除成功', 'success');
+                    loadConfigs();
+                } else {
+                    showToast('删除失败', 'error');
+                }
+            } catch (error) {
+                showToast('删除失败', 'error');
+            }
+        }
+        
+        async function testConnection() {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = '<div class="test-indicator"><div class="test-spinner"></div><span>测试连接中...</span></div>';
+            
+            const data = {
+                name: '测试配置',
+                model_type: document.getElementById('testModelType').value,
+                provider_type: document.getElementById('testProvider').value,
+                base_url: document.getElementById('testBaseUrl').value,
+                model_name: document.getElementById('testModelName').value,
+                api_key: document.getElementById('testApiKey').value || null
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/model-configs/test`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="test-indicator">
+                            <div class="test-result test-success">
+                                <strong>✓ 连接成功</strong><br>
+                                ${result.message}<br>
+                                延迟: ${result.latency_ms}ms
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="test-indicator">
+                            <div class="test-result test-error">
+                                <strong>✗ 连接失败</strong><br>
+                                ${result.message}
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="test-indicator">
+                        <div class="test-result test-error">
+                            <strong>✗ 请求失败</strong><br>
+                            ${error.message}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadConfigs);
+        
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modalOverlay')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
